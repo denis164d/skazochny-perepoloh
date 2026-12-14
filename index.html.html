@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сказочный переполох — Новогодняя викторина</title>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        background: linear-gradient(135deg, #1a237e 0%, #283593 40%, #3949ab 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        color: #1a237e;
+    }
+
+    /* Снежинки на фоне */
+    body::before {
+        content: "❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        font-size: 40px;
+        color: rgba(255, 255, 255, 0.15);
+        letter-spacing: 60px;
+        line-height: 80px;
+        pointer-events: none;
+        animation: snow 20s linear infinite;
+    }
+
+    @keyframes snow {
+        from { transform: translateY(-100px); }
+        to { transform: translateY(100vh); }
+    }
+
+    .quiz-container {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        max-width: 720px;
+        width: 100%;
+        padding: 40px 36px;
+        position: relative;
+        z-index: 1;
+        border: 4px solid #ffd54f;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 28px;
+        color: #c62828;
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    h1 .emoji {
+        display: inline-block;
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+
+    .subtitle {
+        text-align: center;
+        font-size: 14px;
+        color: #757575;
+        margin-bottom: 24px;
+        font-style: italic;
+    }
+
+    /* Прогресс-бар */
+    .progress-wrap {
+        background: #e8eaf6;
+        border-radius: 12px;
+        height: 14px;
+        overflow: hidden;
+        margin-bottom: 8px;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #43a047, #66bb6a);
+        border-radius: 12px;
+        transition: width 0.4s ease;
+    }
+
+    .progress-text {
+        text-align: center;
+        font-size: 13px;
+        color: #616161;
+        margin-bottom: 22px;
+        font-weight: 600;
+    }
+
+    /* Экран */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Стартовый экран */
+    .intro-text {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #37474f;
+        background: #f1f8e9;
+        border-left: 5px solid #7cb342;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+    }
+
+    .rules {
+        background: #fff8e1;
+        border-radius: 12px;
+        padding: 18px 22px;
+        margin-bottom: 28px;
+    }
+
+    .rules h3 {
+        color: #ef6c00;
+        font-size: 17px;
+        margin-bottom: 12px;
+    }
+
+    .rules li {
+        margin-left: 20px;
+        margin-bottom: 6px;
+        font-size: 15px;
+        color: #424242;
+        line-height: 1.5;
+    }
+
+    /* Вопрос */
+    .question {
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #1a237e;
+        margin-bottom: 22px;
+        min-height: 60px;
+    }
+
+    .question .num {
+        color: #c62828;
+        margin-right: 4px;
+    }
+
+    /* Кнопки-ответы */
+    .options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .option {
+        background: #e3f2fd;
+        border: 2px solid #90caf9;
+        color: #0d47a1;
+        font-size: 16px;
+        font-weight: 500;
+        padding: 14px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+        font-family: inherit;
+    }
+
+    .option:hover:not(:disabled) {
+        background: #bbdefb;
+        border-color: #42a5f5;
+        transform: translateX(4px);
+    }
+
+    .option:disabled {
+        cursor: default;
+    }
+
+    .option.correct {
+        background: #c8e6c9;
+        border-color: #43a047;
+        color: #1b5e20;
+        font-weight: 700;
+    }
+
+    .option.wrong {
+        background: #ffcdd2;
+        border-color: #e53935;
+        color: #b71c1c;
+    }
+
+    /* Фидбек */
+    .feedback {
+        font-size: 15px;
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        display: none;
+        line-height: 1.5;
+    }
+
+    .feedback.show { display: block; animation: fadeIn 0.3s ease; }
+    .feedback.ok {
+        background: #e8f5e9;
+        color: #1b5e20;
+        border-left: 5px solid #43a047;
+    }
+    .feedback.no {
+        background: #ffebee;
+        color: #b71c1c;
+        border-left: 5px solid #e53935;
+    }
+
+    /* Кнопка Дальше / Начать */
+    .btn {
+        background: linear-gradient(135deg, #c62828, #e53935);
+        color: #fff;
+        border: none;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 15px 40px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 16px rgba(198, 40, 40, 0.35);
+        font-family: inherit;
+        display: block;
+        margin: 0 auto;
+        letter-spacing: 0.3px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(198, 40, 40, 0.5);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn.start {
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        box-shadow: 0 6px 16px rgba(46, 125, 50, 0.35);
+    }
+
+    /* Финальный экран */
+    .final-score {
+        text-align: center;
+        font-size: 60px;
+        font-weight: 900;
+        color: #c62828;
+        margin: 10px 0 4px;
+    }
+
+    .final-score small {
+        font-size: 22px;
+        color: #757575;
+        font-weight: 500;
+    }
+
+    .final-rank {
+        text-align: center;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a237e;
+        margin-bottom: 18px;
+    }
+
+    .final-message {
+        background: #f3e5f5;
+        border-left: 5px solid #8e24aa;
+        padding: 18px 20px;
+        border-radius: 10px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #4a148c;
+        margin-bottom: 24px;
+    }
+
+    .stars {
+        text-align: center;
+        font-size: 32px;
+        margin: 10px 0 20px;
+        letter-spacing: 6px;
+    }
+
+    /* Мобильная адаптация */
+    @media (max-width: 560px) {
+        .quiz-container { padding: 26px 20px; }
+        h1 { font-size: 22px; }
+        .question { font-size: 18px; }
+        .option { font-size: 15px; padding: 12px 14px; }
+        .btn { width: 100%; padding: 14px 20px; font-size: 16px; }
+        .final-score { font-size: 46px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+
+    <!-- ===== ЭКРАН 1: СТАРТ ===== -->
+    <div id="screen-start" class="screen active">
+        <h1><span class="emoji">🎄</span> Сказочный переполох <span class="emoji">🎅</span></h1>
+        <p class="subtitle">Новогодняя викторина-детектив</p>
+
+        <div class="intro-text">
+            Привет, сказочный детектив! Баба-Яга пролетала над сказочной страной,
+            задела мешок Деда Мороза — и все волшебные предметы перепутались.
+            Помоги вернуть каждому герою его вещь. Вперёд!
+        </div>
+
+        <div class="rules">
+            <h3>📜 Правила</h3>
+            <ul>
+                <li>В викторине <b>15 вопросов</b>.</li>
+                <li>В каждом вопросе <b>3 варианта ответа</b>, выбрать нужно один.</li>
+                <li>За правильный ответ — <b>1 балл</b>.</li>
+                <li>В конце ты узнаешь своё звание сказочного детектива!</li>
+            </ul>
+        </div>
+
+        <button class="btn start" onclick="startQuiz()">🚀 Начать викторину</button>
+    </div>
+
+    <!-- ===== ЭКРАН 2: ВОПРОС ===== -->
+    <div id="screen-question" class="screen">
+        <div class="progress-wrap">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div id="progressText" class="progress-text">Вопрос 1 из 15</div>
+
+        <div id="questionText" class="question"></div>
+
+        <div id="options" class="options"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <button id="nextBtn" class="btn" onclick="nextQuestion()" style="display:none;">Дальше →</button>
+    </div>
+
+    <!-- ===== ЭКРАН 3: РЕЗУЛЬТАТ ===== -->
+    <div id="screen-final" class="screen">
+        <h1><span class="emoji">🏆</span> Викторина завершена!</h1>
+        <p class="subtitle">Твои результаты</p>
+
+        <div id="finalScore" class="final-score">0 <small>/ 15</small></div>
+        <div id="finalRank" class="final-rank"></div>
+        <div id="stars" class="stars"></div>
+        <div id="finalMessage" class="final-message"></div>
+
+        <button class="btn start" onclick="restartQuiz()">🔄 Пройти заново</button>
+    </div>
+
+</div>
+
+<script>
+/* =========================================================
+   ДАННЫЕ ВИКТОРИНЫ
+   correct — индекс правильного ответа (0, 1, 2)
+   ========================================================= */
+const questions = [
+    {
+        question: "Кому принадлежит волшебный посох, которым можно заморозить всё вокруг?",
+        options: ["Баба-Яга", "Дед Мороз", "Кощей Бессмертный"],
+        correct: 1,
+        hint: "Посох — главный волшебный предмет Деда Мороза."
+    },
+    {
+        question: "Кто в сказках летает в ступе и заметает след метлой?",
+        options: ["Снегурочка", "Баба-Яга", "Василиса Премудрая"],
+        correct: 1,
+        hint: "Ступа и метла — классические «транспорт» и инструмент Бабы-Яги."
+    },
+    {
+        question: "Кому принадлежит хрустальный башмачок, который потеряли на балу?",
+        options: ["Белоснежка", "Золушка", "Красная Шапочка"],
+        correct: 1,
+        hint: "Именно Золушка потеряла хрустальную туфельку на балу."
+    },
+    {
+        question: "У кого был золотой ключик от потайной двери?",
+        options: ["Буратино", "Карлсон", "Незнайка"],
+        correct: 0,
+        hint: "Золотой ключик — знаменитый предмет из сказки о Буратино."
+    },
+    {
+        question: "Кто ездит на печке и любит лежать на ней?",
+        options: ["Емеля", "Иван-царевич", "Илья Муромец"],
+        correct: 0,
+        hint: "В сказке «По щучьему велению» Емеля ездит на печке."
+    },
+    {
+        question: "В сказке «Заюшкина избушка» у кого была ледяная избушка?",
+        options: ["У зайца", "У лисы", "У волка"],
+        correct: 1,
+        hint: "Лиса жила в ледяной избушке, а заяц — в лубяной."
+    },
+    {
+        question: "Кому принадлежит говорящее зеркальце, которое умело говорить правду?",
+        options: ["Злой королеве (мачехе)", "Белоснежке", "Золушке"],
+        correct: 0,
+        hint: "В сказках Пушкина и братьев Гримм говорящее зеркальце было у злой королевы/мачехи."
+    },
+    {
+        question: "Какой предмет в сказках называют волшебным транспортом?",
+        options: ["Скатерть-самобранка", "Ковёр-самолёт", "Волшебное зеркальце"],
+        correct: 1,
+        hint: "Ковёр-самолёт помогает героям быстро переноситься в другие места."
+    },
+    {
+        question: "Кто является внучкой Деда Мороза?",
+        options: ["Снежная королева", "Снегурочка", "Василиса Премудрая"],
+        correct: 1,
+        hint: "Снегурочка — внучка и помощница Деда Мороза."
+    },
+    {
+        question: "Какой предмет обычно ставят на верхушку новогодней ёлки?",
+        options: ["Морковку", "Звезду", "Валенок"],
+        correct: 1,
+        hint: "Традиционное украшение верхушки ёлки — звезда."
+    },
+    {
+        question: "Что бьёт 12 раз в новогоднюю ночь?",
+        options: ["Куранты", "Барабан", "Дудочка"],
+        correct: 0,
+        hint: "Под бой курантов принято загадывать желание."
+    },
+    {
+        question: "Какой месяц помог девочке найти подснежники в сказке «Двенадцать месяцев»?",
+        options: ["Декабрь", "Апрель", "Сентябрь"],
+        correct: 1,
+        hint: "В сказке С. Маршака именно апрель помогает с подснежниками."
+    },
+    {
+        question: "Кто носит красный нос и помогает везти сани Санта-Клауса?",
+        options: ["Олень Рудольф", "Снеговик", "Пингвин"],
+        correct: 0,
+        hint: "Рудольф — самый известный олень с красным носом."
+    },
+    {
+        question: "В сказке «Щелкунчик» главный герой — это…",
+        options: ["Деревянная кукла-щелкунчик", "Снеговик", "Пряничный человечек"],
+        correct: 0,
+        hint: "Щелкунчик — деревянная кукла, которая оживает в сказке."
+    },
+    {
+        question: "Кто из героев известной истории украл Рождество?",
+        options: ["Гринч", "Карлсон", "Бармалей"],
+        correct: 0,
+        hint: "Гринч — герой истории «Как Гринч украл Рождество»."
+    }
+];
+
+/* =========================================================
+   ЛОГИКА ВИКТОРИНЫ
+   ========================================================= */
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const screenStart    = document.getElementById('screen-start');
+const screenQuestion = document.getElementById('screen-question');
+const screenFinal    = document.getElementById('screen-final');
+
+const questionText = document.getElementById('questionText');
+const optionsBox   = document.getElementById('options');
+const feedbackBox  = document.getElementById('feedback');
+const nextBtn      = document.getElementById('nextBtn');
+const progressBar  = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+
+function showScreen(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+}
+
+function startQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    showScreen(screenQuestion);
+    loadQuestion();
+}
+
+function loadQuestion() {
+    answered = false;
+    const q = questions[currentQuestion];
+
+    // Прогресс
+    const progress = ((currentQuestion) / questions.length) * 100;
+    progressBar.style.width = progress + '%';
+    progressText.textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+
+    // Текст вопроса
+    questionText.innerHTML = `<span class="num">${currentQuestion + 1}.</span> ${q.question}`;
+
+    // Кнопки вариантов
+    optionsBox.innerHTML = '';
+    q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsBox.appendChild(btn);
+    });
+
+    // Скрыть фидбек и кнопку "Дальше"
+    feedbackBox.className = 'feedback';
+    feedbackBox.textContent = '';
+    nextBtn.style.display = 'none';
+}
+
+function checkAnswer(selectedIndex, clickedBtn) {
+    if (answered) return;
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const allOptions = optionsBox.querySelectorAll('.option');
+
+    // Блокируем все кнопки и подсвечиваем
+    allOptions.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === q.correct) {
+            btn.classList.add('correct');
+        } else if (index === selectedIndex) {
+            btn.classList.add('wrong');
+        }
+    });
+
+    // Фидбек
+    const isCorrect = selectedIndex === q.correct;
+    if (isCorrect) {
+        score++;
+        feedbackBox.className = 'feedback ok show';
+        feedbackBox.innerHTML = `<b>✅ Верно!</b> ${q.hint}`;
+    } else {
+        feedbackBox.className = 'feedback no show';
+        feedbackBox.innerHTML = `<b>❌ Не угадал.</b> ${q.hint}`;
+    }
+
+    // Показать кнопку "Дальше"
+    nextBtn.style.display = 'block';
+    nextBtn.textContent = (currentQuestion === questions.length - 1)
+        ? 'Показать результат 🎉'
+        : 'Дальше →';
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+        loadQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function finishQuiz() {
+    // Обновить прогресс до 100%
+    progressBar.style.width = '100%';
+
+    // Счёт
+    document.getElementById('finalScore').innerHTML = `${score} <small>/ ${questions.length}</small>`;
+
+    // Звание и сообщение
+    let rank, message, stars;
+    if (score >= 13) {
+        rank = '🏅 Главный сказочный детектив';
+        stars = '⭐⭐⭐';
+        message = 'Переполох раскрыт, все предметы вернулись к владельцам! Ты — настоящий знаток сказок!';
+    } else if (score >= 10) {
+        rank = '🥈 Отличный помощник Деда Мороза';
+        stars = '⭐⭐';
+        message = 'Почти всё исправлено, праздник спасён! Осталось вспомнить пару деталей.';
+    } else if (score >= 7) {
+        rank = '🥉 Начинающий сказочный сыщик';
+        stars = '⭐';
+        message = 'Ты хорошо потрудился, но есть что вспомнить. Попробуй ещё раз — у тебя получится!';
+    } else {
+        rank = '🎓 Сказочный стажёр';
+        stars = '✨';
+        message = 'Герои ждут, чтобы ты попробовал ещё раз! Перечитай сказки и возвращайся.';
+    }
+
+    document.getElementById('finalRank').textContent = rank;
+    document.getElementById('stars').textContent = stars;
+    document.getElementById('finalMessage').innerHTML =
+        message + '<br><br><b>Финал:</b> Оказалось, что переполох устроила Баба-Яга: она летела в ступе, ' +
+        'задела мешок Деда Мороза — и предметы перемешались. Теперь можно праздновать! 🎆';
+
+    showScreen(screenFinal);
+}
+
+function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    showScreen(screenStart);
+}
+
+// Запуск
+loadQuestion();
+</script>
+
+</body>
+</html>
